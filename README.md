@@ -9,29 +9,42 @@
 - [Прототипы интерфейсов](docs/prototypes.png)
 - Результаты проверок: [API](docs/test-api.txt), [Chromium](docs/test-browser.txt)
 
-## Запуск в Windows PowerShell
+## Как зайти на сайт
 
-Нужны Git, Python 3.11+ и актуальный Chrome или Edge. Выполните в PowerShell:
+1. Установите Python 3.11 или новее. [Скачать Python для Windows](https://www.python.org/downloads/windows/)
+2. [Скачайте ZIP проекта](https://github.com/mariakolpak11-wq/kolpak-streaming-spa/archive/refs/heads/main.zip). Нажмите на архив правой кнопкой мыши и выберите **Извлечь всё**.
+3. Откройте распакованную папку, в которой лежат `app.py` и `requirements.txt`. В адресной строке Проводника введите `powershell` и нажмите **Enter**.
+4. При первом запуске вставьте команды в PowerShell. Они устанавливают зависимости и создают учебные аккаунты.
 
 ```powershell
-git clone https://github.com/mariakolpak11-wq/kolpak-streaming-spa.git
-cd kolpak-streaming-spa
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 $env:DEMO_PASSWORD = "Course-Demo-2026"
 .\.venv\Scripts\python.exe -m flask --app app seed
+```
+
+5. Запустите сайт следующей командой. Оставьте окно PowerShell открытым.
+
+```powershell
 .\.venv\Scripts\python.exe -m flask --app app run --port 8765
 ```
 
-Откройте **http://localhost:8765/**. Оставьте PowerShell открытым. Остановка сервера — Ctrl+C. В Linux/macOS используйте `python3 -m venv .venv`, `source .venv/bin/activate`, `python -m pip install -r requirements.txt`, `export DEMO_PASSWORD=Course-Demo-2026`, затем те же команды Flask через `python`.
+6. Когда в PowerShell появится `Running on`, откройте на том же компьютере [страницу входа](http://localhost:8765/#/login). Введите почту и пароль из таблицы, затем нажмите **Войти**.
 
-| Роль | Учётная запись после seed | Пароль |
-|---|---|---|
-| Ведущий | host@example.test | значение DEMO_PASSWORD |
-| Модератор | admin@example.test | значение DEMO_PASSWORD |
-| Гость | вход не требуется | — |
+| Роль | Электронная почта | Пароль для проверки | Куда нажать после входа |
+|---|---|---|---|
+| Модератор | `admin@example.test` | `Course-Demo-2026` | **Модерация** в верхнем меню |
+| Ведущий | `host@example.test` | `Course-Demo-2026` | **Мои трансляции** → **Студия** |
 
-Значение DEMO_PASSWORD используется только при создании начальных аккаунтов. Для проверки обычной регистрации можно создать отдельного ведущего кнопкой «Регистрация».
+Гость может сразу открыть [каталог](http://localhost:8765/). Для смены роли нажмите **Выйти**, затем **Войти** и введите данные другой строки.
+
+Если появляется «Неверная почта или пароль», проверьте регистр и отсутствие пробелов. Команда `seed` задаёт пароль при первом создании аккаунта. Если база была создана с другим значением `DEMO_PASSWORD`, для входа используйте тот пароль.
+
+Для остановки нажмите **Ctrl+C** в PowerShell. При следующем запуске откройте PowerShell в той же папке и выполните шаги 5–6.
+
+### Другие способы запуска
+
+Вместо скачивания архива можно выполнить `git clone https://github.com/mariakolpak11-wq/kolpak-streaming-spa.git` и перейти в папку `kolpak-streaming-spa`. В Linux/macOS используйте `python3 -m venv .venv`, `source .venv/bin/activate`, `python -m pip install -r requirements.txt`, `export DEMO_PASSWORD=Course-Demo-2026`, затем те же команды Flask через `python`.
 
 ## Как проверить эфир
 
