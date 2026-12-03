@@ -1,0 +1,724 @@
+openapi: 3.0.3
+info:
+  title: Эфирная REST API
+  version: 1.0.0
+servers:
+- url: /api
+paths:
+  /me:
+    get:
+      summary: Текущая сессия
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    type: object
+                    nullable: true
+                    allOf:
+                    - $ref: '#/components/schemas/User'
+  /register:
+    post:
+      summary: Регистрация ведущего
+      responses:
+        '201':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: &id003
+                    type: integer
+                    minimum: 1
+        '400':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: &id001
+                  type: string
+                  format: email
+                password: &id002
+                  type: string
+                  minLength: 8
+                  maxLength: 128
+                name:
+                  type: string
+                  minLength: 2
+                  maxLength: 60
+              required:
+              - email
+              - password
+              - name
+  /login:
+    post:
+      summary: Вход
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+        '400':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: *id001
+                password: *id002
+              required:
+              - email
+              - password
+  /logout:
+    post:
+      summary: Выход
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+        '403':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: {}
+  /streams:
+    get:
+      summary: Каталог или результаты в личном кабинете
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Stream'
+                  total:
+                    type: integer
+                  page: *id003
+                  page_size:
+                    type: integer
+                    enum:
+                    - 6
+        '400':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 100
+      - name: status
+        in: query
+        required: false
+        schema: &id007
+          type: string
+          enum:
+          - planned
+          - live
+          - ended
+      - name: category
+        in: query
+        required: false
+        schema: &id004
+          type: string
+          enum:
+          - Образование
+          - Технологии
+          - События
+      - name: page
+        in: query
+        required: false
+        schema: *id003
+      - name: scope
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - mine
+          - all
+    post:
+      summary: Создание трансляции
+      responses:
+        '201':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stream'
+        '400':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StreamInput'
+      security:
+      - Session: []
+  /streams/{id}:
+    get:
+      summary: Просмотр карточки
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stream'
+        '404':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id003
+    patch:
+      summary: Редактирование карточки
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stream'
+        '400':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StreamInput'
+      security:
+      - Session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id003
+    delete:
+      summary: Удаление неактивной трансляции
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+        '401':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: {}
+      security:
+      - Session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id003
+  /streams/{id}/live:
+    post:
+      summary: Запуск ведущим или завершение эфира
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  properties:
+                    key:
+                      type: string
+                  required:
+                  - key
+                - $ref: '#/components/schemas/Result'
+        '401':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action:
+                  type: string
+                  enum:
+                  - start
+                  - stop
+              required:
+              - action
+      security:
+      - Session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id003
+  /streams/{id}/signal:
+    get:
+      summary: Получение сигналов ведущим или зрителем
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  properties:
+                    messages:
+                      type: object
+                      additionalProperties: true
+                    viewers:
+                      type: integer
+                  required:
+                  - messages
+                  - viewers
+                - type: object
+                  properties:
+                    offer:
+                      type: object
+                      nullable: true
+                      allOf:
+                      - $ref: '#/components/schemas/SDP'
+                  required:
+                  - offer
+                - type: object
+                  properties:
+                    frame:
+                      type: string
+                      nullable: true
+                    frame_id:
+                      type: integer
+                  required:
+                  - frame
+                  - frame_id
+        '400':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id003
+      - name: action
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - host
+          - viewer
+          - frame
+      - name: key
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: viewer
+        in: query
+        required: false
+        schema:
+          type: string
+    post:
+      summary: Подключение, отключение, передача предложения и ответа SDP
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  properties:
+                    key:
+                      type: string
+                  required:
+                  - key
+                - $ref: '#/components/schemas/Result'
+        '400':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action:
+                  type: string
+                  enum:
+                  - join
+                  - leave
+                  - offer
+                  - answer
+                  - frame
+                key:
+                  type: string
+                viewer:
+                  type: string
+                sdp:
+                  $ref: '#/components/schemas/SDP'
+                frame:
+                  type: string
+                  maxLength: 80000
+              required:
+              - action
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id003
+components:
+  schemas:
+    StreamInput:
+      type: object
+      properties:
+        title: &id005
+          type: string
+          minLength: 3
+          maxLength: 100
+        description: &id006
+          type: string
+          maxLength: 500
+        category: *id004
+      required:
+      - title
+      - category
+    Stream:
+      type: object
+      properties:
+        title: *id005
+        description: *id006
+        category: *id004
+        id: *id003
+        owner_id: *id003
+        owner:
+          type: string
+        status: *id007
+        created_at:
+          type: string
+    User:
+      type: object
+      properties:
+        id: *id003
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum:
+          - host
+          - admin
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+    Result:
+      type: object
+      properties:
+        ok:
+          type: boolean
+    SDP:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - offer
+          - answer
+        sdp:
+          type: string
+          maxLength: 60000
+      required:
+      - type
+      - sdp
+  securitySchemes:
+    Session:
+      type: apiKey
+      in: cookie
+      name: session

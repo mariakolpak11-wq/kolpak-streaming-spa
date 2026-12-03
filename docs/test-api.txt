@@ -1,0 +1,13 @@
+test_admin_can_moderate_but_cannot_host_another_stream (test_api.StreamTest.test_admin_can_moderate_but_cannot_host_another_stream) ... ok
+test_crud_and_ownership (test_api.StreamTest.test_crud_and_ownership) ... ok
+test_invalid_input_and_origin (test_api.StreamTest.test_invalid_input_and_origin) ... ok
+test_jpeg_fallback_requires_the_host_key_and_delivers_latest_frame (test_api.StreamTest.test_jpeg_fallback_requires_the_host_key_and_delivers_latest_frame) ... ok
+test_live_and_signaling (test_api.StreamTest.test_live_and_signaling) ... ok
+test_login_and_logout (test_api.StreamTest.test_login_and_logout) ... ok
+test_password_is_hashed_and_email_is_unique (test_api.StreamTest.test_password_is_hashed_and_email_is_unique) ... ok
+test_search_filter_and_pagination (test_api.StreamTest.test_search_filter_and_pagination) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.162s
+
+OK

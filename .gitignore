@@ -1,0 +1,5 @@
+stream.db
+*.db-*
+.venv/
+__pycache__/
+.env

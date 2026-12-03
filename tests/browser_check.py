@@ -1,0 +1,83 @@
+"""Run against a fresh seeded instance with playwright and Chromium installed."""
+import os
+from pathlib import Path
+
+from playwright.sync_api import expect, sync_playwright
+
+base = os.environ.get("TEST_URL", "http://127.0.0.1:8765")
+shots = Path(__file__).resolve().parents[1] / "docs" / "screenshots"
+shots.mkdir(parents=True, exist_ok=True)
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None, args=["--no-sandbox"])
+    host = browser.new_page(viewport={"width": 1360, "height": 900})
+    guest = browser.new_page(viewport={"width": 1360, "height": 900})
+    errors = []
+    for page in [host, guest]:
+        page.on("pageerror", lambda error: errors.append(str(error)))
+    host.goto(base)
+    expect(host.get_by_role("heading", name="Каталог трансляций")).to_be_visible()
+    host.screenshot(path=shots / "01-catalog.png")
+    host.get_by_role("link", name="Регистрация").click()
+    expect(host.get_by_role("heading", name="Регистрация")).to_be_visible()
+    host.screenshot(path=shots / "02-register.png")
+    host.get_by_label("Имя", exact=True).fill("Студия практики")
+    host.get_by_label("Электронная почта").fill("practice@example.test")
+    host.get_by_label("Пароль").fill("Course-Test-2026")
+    host.get_by_role("button", name="Зарегистрироваться").click()
+    expect(host.get_by_role("heading", name="Мои трансляции")).to_be_visible()
+    host.get_by_role("link", name="Новый эфир").click()
+    host.get_by_label("Название").fill("Мастер-класс по прямым эфирам")
+    host.get_by_label("Категория").select_option("Технологии")
+    host.get_by_label("Описание").fill("Демонстрация передачи видео между браузерами через WebRTC.")
+    host.screenshot(path=shots / "03-create.png")
+    host.get_by_role("button", name="Сохранить").click()
+    expect(host.get_by_text("Мастер-класс по прямым эфирам")).to_be_visible()
+    host.get_by_role("link",name="Студия",exact=True).click()
+    host.get_by_label("Источник видео").select_option("demo")
+    host.get_by_role("button", name="Предпросмотр").click()
+    host.get_by_role("button", name="Начать эфир").click()
+    expect(host.get_by_text("Трансляция идёт")).to_be_visible()
+    link = host.get_by_role("link", name="Открыть страницу зрителя").get_attribute("href")
+    guest.goto(base + "/" + link)
+    guest.get_by_role("button", name="Подключиться к эфиру").click()
+    expect(guest.get_by_text("Получаем видео в реальном времени")).to_be_visible(timeout=20000)
+    direct = guest.locator("video").is_visible()
+    if direct:
+        guest.wait_for_function("document.querySelector('video').videoWidth === 960")
+        first = guest.locator("video").evaluate("(video) => video.currentTime")
+        guest.wait_for_function("(t) => document.querySelector('video').currentTime > t + 0.6", arg=first)
+    else:
+        guest.wait_for_function("document.querySelector('#fallback').naturalWidth === 640")
+        first = guest.locator("#fallback").get_attribute("src")
+        guest.wait_for_function("(src) => document.querySelector('#fallback').src !== src", arg=first)
+    print("Media transport:", "WebRTC" if direct else "JPEG fallback")
+
+    expect(host.get_by_text("Зрителей: 1")).to_be_visible()
+    host.screenshot(path=shots / "04-studio.png")
+    guest.screenshot(path=shots / "05-viewer.png")
+    host.get_by_role("button", name="Завершить эфир").click()
+    expect(guest.get_by_text("Эфир завершён или ещё не начался")).to_be_visible(timeout=8000)
+    host.goto(base + "/#/studio")
+    host.get_by_role("link",name="Изменить").click()
+    host.get_by_label("Название").fill("Обновлённый мастер-класс")
+    host.get_by_role("button",name="Сохранить").click()
+    expect(host.get_by_text("Обновлённый мастер-класс")).to_be_visible()
+    host.get_by_role("button",name="Выйти").click()
+    host.get_by_role("link",name="Войти").click()
+    host.get_by_label("Электронная почта").fill("admin@example.test")
+    host.get_by_label("Пароль").fill(os.environ["DEMO_PASSWORD"])
+    host.get_by_role("button", name="Войти").click()
+    host.get_by_role("link",name="Модерация").click()
+    expect(host.get_by_role("heading",name="Панель модерации")).to_be_visible()
+    host.screenshot(path=shots / "06-admin.png")
+    host.once("dialog",lambda dialog: dialog.accept())
+    host.locator("article").filter(has_text="Обновлённый мастер-класс").get_by_role("button",name="Удалить").click()
+    expect(host.get_by_text("Обновлённый мастер-класс")).to_have_count(0)
+    mobile = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+    mobile.goto(base)
+    expect(mobile.get_by_role("heading",name="Каталог трансляций")).to_be_visible()
+    assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    mobile.screenshot(path=shots / "07-mobile.png")
+    assert not errors, errors
+    print("PASS: registration, create, live frames in an independent browser session, stop, update, admin delete, mobile")

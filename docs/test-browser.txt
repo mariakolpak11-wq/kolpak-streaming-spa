@@ -1,0 +1,2 @@
+Media transport: JPEG fallback
+PASS: registration, create, live frames in an independent browser session, stop, update, admin delete, mobile
